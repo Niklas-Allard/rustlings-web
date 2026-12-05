@@ -255,8 +255,17 @@ async function boot() {
     await vm.exec("mkdir", ["-p", `${HOME}/exercises`]);
     // Touch the toolchain once, so its files are fetched before the first Check.
     const r = await vm.exec("sh", ["-c", "rustc --version && cd /tmp && echo 'fn main(){}' > warm.rs && rustc -C debuginfo=0 warm.rs -o warm"], { timeout: 600_000 });
-    const version = r.stdout.trim().split("\n")[0] || "rustc";
-    vmStatus(`Ready · ${version} · booted in ${((performance.now() - t0) / 1000).toFixed(0)} s`, "ready");
+    const memMiB = Number((await vm.exec("sh", ["-c", "free -m | awk '/^Mem:/{print $2}'"])).stdout.trim()) || 0;
+    if (r.exitCode !== 0) {
+      const why = (r.stderr || r.stdout).trim().split("\n").pop() ?? "";
+      outTerm.writeln(`\x1b[31mThe Rust compiler could not run in the VM (${memMiB} MB RAM):\x1b[0m ${why}`);
+      if (/out of memory/i.test(why)) outTerm.writeln("Your browser gave the VM too little memory. Close other tabs and reload, or try ?mem=1536 in the address bar.");
+      vmStatus(`rustc failed to start (${memMiB} MB RAM)`, "error");
+      $("btn-check").removeAttribute("disabled");
+      return;
+    }
+    const version = r.stdout.trim().split("\n")[0].replace(/ \(.*$/, "") || "rustc";
+    vmStatus(`Ready · ${version} · ${memMiB} MB RAM · booted in ${((performance.now() - t0) / 1000).toFixed(0)} s`, "ready");
     $("btn-check").removeAttribute("disabled");
     void vm.exited.then(({ code }) => vmStatus(`Linux stopped (code ${code}); reload the page`, "error"));
   } catch (e) {

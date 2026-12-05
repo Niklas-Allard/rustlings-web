@@ -19,6 +19,13 @@ export async function bootVm(onProgress: (text: string) => void, log: (line: str
     worker: true as const,
     distro: DISTRO_URL,
     cpus: isolated ? Math.min(4, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2))) : 1,
+    // rustc (LLVM) needs about 1 GiB; with 512 MiB it cannot even load
+    // ("Error loading shared library libscudo.so: Out of memory"). unkernel's
+    // automatic size gives only 512 MiB where the browser reports <= 4 GB of
+    // device memory, so ask for 2 GiB explicitly. The browser commits the
+    // pages only as the guest touches them. ?mem=N overrides it.
+    memoryMiB: Number(new URLSearchParams(location.search).get("mem")) || 2048,
+    memoryFallbackMiB: [1536, 1024],
     log: (line: string) => log(line),
     onProgress: (p: BootProgress) => onProgress(describe(p)),
   };
