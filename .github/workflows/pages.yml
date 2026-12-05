@@ -1,0 +1,66 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install erofs-utils
+        run: sudo apt-get update && sudo apt-get install -y erofs-utils
+
+      - run: npm ci
+
+      # The distro image (~600 MB, Alpine + Rust, see image/build.mjs) is too
+      # big for git, so it is built here and kept in the Actions cache until
+      # the builder or the unkernel version changes.
+      - name: Cache the distro image
+        id: image-cache
+        uses: actions/cache@v4
+        with:
+          path: public/distros/rustlings.erofs
+          key: rustlings-erofs-${{ hashFiles('image/build.mjs', 'package-lock.json') }}
+
+      - name: Build the distro image
+        if: steps.image-cache.outputs.cache-hit != 'true'
+        run: npm run image
+
+      - name: Smoke-test the image
+        run: npm run test:image -- intro1 intro2 tests1 clippy1 async1
+
+      - run: npm run exercises
+      - run: npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

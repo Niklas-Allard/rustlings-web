@@ -1,0 +1,5 @@
+node_modules/
+dist/
+image/.work/
+# Built by `npm run image` (~600 MB, served with range requests; too big for git)
+public/distros/*.erofs

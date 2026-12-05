@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rustlings in the browser</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦀</text></svg>" />
+    <script src="./coi-serviceworker.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><span class="logo">🦀</span> Rustlings <span class="muted">in the browser</span></div>
+      <div class="progress" title="Solved exercises">
+        <div class="bar"><div class="fill" id="progress-fill"></div></div>
+        <span id="progress-text">0 / 0</span>
+      </div>
+      <div class="vm-status" id="vm-status"><span class="dot"></span><span id="vm-status-text">Starting Linux…</span></div>
+    </header>
+
+    <div class="layout">
+      <nav class="sidebar" id="sidebar" aria-label="Exercises"></nav>
+
+      <main class="main">
+        <section class="exercise-head">
+          <div>
+            <div class="crumbs" id="crumbs"></div>
+            <h1 id="ex-title">…</h1>
+          </div>
+          <div class="actions">
+            <button id="btn-check" class="primary" disabled title="Compile and check (Ctrl+Enter)">▶ Check</button>
+            <button id="btn-hint" title="Show a hint">💡 Hint</button>
+            <button id="btn-solution" title="Show the official solution">Solution</button>
+            <button id="btn-reset" title="Restore the original exercise">Reset</button>
+            <button id="btn-next" title="Next exercise">Next →</button>
+          </div>
+        </section>
+
+        <details class="readme" id="readme"><summary>About this chapter</summary><div id="readme-body"></div></details>
+        <div class="hint" id="hint" hidden></div>
+
+        <div class="split" id="split">
+          <div class="editor" id="editor"></div>
+          <div class="divider" id="divider" title="Drag to resize"></div>
+          <section class="panel">
+            <div class="tabs" role="tablist">
+              <button role="tab" class="tab active" data-tab="output">Output</button>
+              <button role="tab" class="tab" data-tab="terminal">Terminal</button>
+              <span class="result" id="result"></span>
+            </div>
+            <div class="tab-body" data-body="output"><div class="term" id="out-term"></div></div>
+            <div class="tab-body" data-body="terminal" hidden><div class="term" id="shell-term"></div></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="overlay" id="unsupported" hidden>
+      <div class="card">
+        <h2>This browser can't run the Linux VM</h2>
+        <p>Rustlings here runs real <code>rustc</code> in a Linux kernel compiled to WebAssembly
+          (<a href="https://unkernel.dev" target="_blank" rel="noopener">unkernel</a>). It needs
+          JavaScript Promise Integration: Chrome or Edge 137+, Firefox 153+ or Safari 27+.</p>
+        <pre id="unsupported-why"></pre>
+      </div>
+    </div>
+
+    <footer class="foot">
+      Exercises from <a href="https://github.com/rust-lang/rustlings" target="_blank" rel="noopener">Rustlings</a> (MIT).
+      Linux in WebAssembly by <a href="https://unkernel.dev" target="_blank" rel="noopener">unkernel</a>.
+      Rust from Alpine Linux. Everything runs on your device; no code is sent to a server.
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
